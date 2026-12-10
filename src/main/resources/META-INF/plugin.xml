@@ -1,0 +1,121 @@
+<idea-plugin>
+    <id>io.github.qnxtoolkit</id>
+    <name>QNX 8.0 Toolkit</name>
+    <vendor email="1170610033@users.noreply.github.com" url="https://github.com/1170610033">Chen Junchen</vendor>
+
+    <description><![CDATA[
+        <b>QNX 8.0 Toolkit</b> brings first-class QNX Neutrino RTOS 8.0 development directly into CLion, IntelliJ IDEA, and all JetBrains IDEs — with zero local QNX SDP footprint on macOS/Windows.<br><br>
+        <ul>
+            <li><b>Native <code>.build</code> (mkifs) Language Support</b>: syntax highlighting, smart code completion, real-time QNX 8.0 inspections, and one-click Quick-Fixes (<code>io-pkt</code> → <code>io-sock</code>, <code>slogger</code> → <code>slogger2</code>, missing <code>waitfor</code>, root privilege &amp; blocking daemon checks).</li>
+            <li><b>Native <code>.secpol</code> Security Policy Support</b>: syntax highlighting, real-time auditing for overly permissive abilities, undefined types, and transition rules.</li>
+            <li><b>QNX 8.0 C/C++ Migration &amp; Real-Time Safety Auditor</b>: flags removed QNX 7.x APS APIs, <code>_NTO_CHF_FIXED_PRIORITY</code> priority-inheritance hazards, unbounded <code>MsgSend()</code>, and Linux-only syscalls with QNX 8.0 replacements.</li>
+            <li><b>License-Free Binary <code>.ifs</code> Image Inspector</b>: inspect QNX bootable image headers, embedded files, permissions, and checksums right inside the IDE.</li>
+            <li><b>Remote SSH <code>qcc</code> / QEMU Runner</b>: compile and run QNX 8.0 targets on a remote Linux SDP 8.0 host directly from macOS/Windows CLion.</li>
+        </ul>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- QNX .build (mkifs) Language -->
+        <fileType
+            name="QNX Buildfile"
+            implementationClass="io.github.qnxtoolkit.lang.buildfile.QnxBuildFileType"
+            fieldName="INSTANCE"
+            language="QnxBuildfile"
+            extensions="build;bld"/>
+        <lang.parserDefinition
+            language="QnxBuildfile"
+            implementationClass="io.github.qnxtoolkit.lang.QnxBuildParserDefinition"/>
+        <lang.syntaxHighlighterFactory
+            language="QnxBuildfile"
+            implementationClass="io.github.qnxtoolkit.lang.buildfile.QnxBuildSyntaxHighlighterFactory"/>
+        <lang.commenter
+            language="QnxBuildfile"
+            implementationClass="io.github.qnxtoolkit.lang.QnxLineCommenter"/>
+        <completion.contributor
+            language="QnxBuildfile"
+            implementationClass="io.github.qnxtoolkit.lang.buildfile.QnxBuildCompletionContributor"/>
+        <annotator
+            language="QnxBuildfile"
+            implementationClass="io.github.qnxtoolkit.analysis.QnxBuildAnnotator"/>
+
+        <!-- QNX .secpol Language -->
+        <fileType
+            name="QNX Security Policy"
+            implementationClass="io.github.qnxtoolkit.lang.secpol.QnxSecpolFileType"
+            fieldName="INSTANCE"
+            language="QnxSecpol"
+            extensions="secpol"/>
+        <lang.parserDefinition
+            language="QnxSecpol"
+            implementationClass="io.github.qnxtoolkit.lang.QnxSecpolParserDefinition"/>
+        <lang.syntaxHighlighterFactory
+            language="QnxSecpol"
+            implementationClass="io.github.qnxtoolkit.lang.secpol.QnxSecpolSyntaxHighlighterFactory"/>
+        <lang.commenter
+            language="QnxSecpol"
+            implementationClass="io.github.qnxtoolkit.lang.QnxLineCommenter"/>
+        <annotator
+            language="QnxSecpol"
+            implementationClass="io.github.qnxtoolkit.analysis.QnxSecpolAnnotator"/>
+
+        <!-- Native Hover Quick Documentation for QNX 8.0 Buildfile & Secpol -->
+        <lang.documentationProvider
+            language="QnxBuildfile"
+            implementationClass="io.github.qnxtoolkit.lang.QnxDocumentationProvider"/>
+        <lang.documentationProvider
+            language="QnxSecpol"
+            implementationClass="io.github.qnxtoolkit.lang.QnxDocumentationProvider"/>
+
+        <!-- QNX .ifs Binary Image FileType -->
+        <fileType
+            name="QNX IFS Image"
+            implementationClass="io.github.qnxtoolkit.ifs.QnxIfsFileType"
+            fieldName="INSTANCE"
+            extensions="ifs"/>
+
+        <!-- Native Split & Full-Screen File Editors (.build, .secpol, .ifs) -->
+        <fileEditorProvider
+            implementation="io.github.qnxtoolkit.ui.QnxBuildSplitEditorProvider"/>
+        <fileEditorProvider
+            implementation="io.github.qnxtoolkit.ui.QnxSecpolSplitEditorProvider"/>
+        <fileEditorProvider
+            implementation="io.github.qnxtoolkit.ui.QnxIfsFileEditorProvider"/>
+
+        <!-- Universal C/C++ Inline QNX 8.0 Annotator (works in both CLion & IntelliJ IDEA) -->
+        <annotator
+            language=""
+            implementationClass="io.github.qnxtoolkit.analysis.QnxUniversalCCppAnnotator"/>
+
+        <!-- Cross-file .build <-> .secpol Gutter Navigation Icons & Cmd+Click Go-to-Declaration -->
+        <codeInsight.lineMarkerProvider
+            language=""
+            implementationClass="io.github.qnxtoolkit.ui.QnxLineMarkerProvider"/>
+        <gotoDeclarationHandler
+            implementation="io.github.qnxtoolkit.lang.QnxGotoDeclarationHandler"/>
+
+        <!-- Live QNX 8.0 Status Bar Widget -->
+        <statusBarWidgetFactory
+            id="QnxToolkitStatusBarWidget"
+            implementation="io.github.qnxtoolkit.ui.QnxStatusBarWidgetFactory"/>
+
+        <!-- QNX 8.0 Runtime Tool Window (RT Trace Profiler + Remote qcc / Target) -->
+        <toolWindow
+            id="QNX 8.0 Workbench"
+            secondary="false"
+            anchor="bottom"
+            icon="/icons/qnxToolWindow.svg"
+            factoryClass="io.github.qnxtoolkit.ui.QnxWorkbenchToolWindowFactory"/>
+    </extensions>
+
+    <actions>
+        <action
+            id="io.github.qnxtoolkit.OpenQnxWorkbench"
+            class="io.github.qnxtoolkit.ui.OpenQnxWorkbenchAction"
+            text="Open QNX 8.0 Workbench"
+            description="Open the QNX 8.0 Live Audit, IFS Inspector, and Remote qcc/QEMU Workbench">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>

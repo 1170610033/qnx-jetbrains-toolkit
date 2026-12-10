@@ -1,0 +1,17 @@
+# QNX 7.1 Chassis Heartbeat Boot Image (Pending QNX 8.0 Migration)
+[virtual=x86_64,bios] .bootstrap = {
+    startup-x86 -D8250..115200
+    procnto-smp-instr
+}
+
+[+script] .script = {
+    slogger &
+    devc-ser8250 -e -b115200
+    io-sock -d e1000 &
+    aps create -b 30 rt_part
+
+    [+session] sh &
+}
+
+[uid=0 gid=0 perms=0777] /proc/boot/rt_heartbeat=build/x86_64/rt_heartbeat
+sloginfo

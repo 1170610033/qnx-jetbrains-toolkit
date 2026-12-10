@@ -1,0 +1,9 @@
+# Least-privilege QNX Neutrino 8.0 Security Policy for /dev/qnxide Resource Manager
+type qnxide_agent_t;
+
+allow qnxide_agent_t self:ability {
+    pathspace
+    nonroot
+};
+
+allow_attach qnxide_agent_t /dev/qnxide;

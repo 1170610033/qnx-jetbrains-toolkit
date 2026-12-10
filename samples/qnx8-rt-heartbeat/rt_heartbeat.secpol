@@ -1,0 +1,14 @@
+# QNX 8.0 Security Policy for RT Heartbeat Service
+type rt_heartbeat_t;
+type slogger2_t;
+
+allow_attach rt_heartbeat_t {
+    /dev/slog2
+};
+
+allow rt_heartbeat_t self:ability {
+    priority
+    rlimit
+};
+
+allow rt_heartbeat_t slogger2_t:channel connect;

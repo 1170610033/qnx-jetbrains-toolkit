@@ -1,0 +1,13 @@
+.gradle/
+.idea/
+.intellijPlatform/
+.kotlin/
+build/
+out/
+*.iml
+.DS_Store
+*.mov
+demo/*.mp4
+.qnx-target.json
+qnx8-audit.sarif.json
+extracted-ifs/
